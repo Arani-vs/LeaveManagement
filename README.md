@@ -1,40 +1,55 @@
 # Staff Leave Management System
 
-A web application built with **Django REST Framework** (backend), **SQLite** (database), and **React** (frontend — coming soon).
+A simple web app built by a five-member team for managing staff leave requests, yearly leave balances, and single manager approvals.
 
-## Prerequisites
+## 1. Tech Stack & Project Decisions
 
-- Python 3.10+ (add to PATH on Windows)
-- Node.js & npm (for future frontend)
-- Git
-- VS Code (or preferred IDE)
+| Area | Decision |
+| --- | --- |
+| **Backend** | Django & Django REST Framework |
+| **Frontend** | React (coming soon) |
+| **Database** | SQLite |
+| **Approval workflow** | Single manager approval |
+| **Leave calculation** | Working days only (Monday–Friday) |
+| **Leave entitlement** | Yearly per employee and leave type |
+| **User roles** | Employee, Manager, Admin |
 
-## Project Structure
+See [DATABASE_DESIGN.md](DATABASE_DESIGN.md) for the shared database plan.
+
+## 2. Project Structure
 
 ```text
 LeaveManagement/
 ├── backend/
-│   ├── config/
-│   │   ├── __init__.py
-│   │   ├── asgi.py
-│   │   ├── settings.py
-│   │   ├── urls.py
-│   │   └── wsgi.py
+│   ├── config/            # Django project settings & URLs
+│   ├── employees/         # Member 1: staff profiles & roles
+│   ├── leave_types/       # Member 2: leave types & yearly balances
+│   ├── leave_requests/    # Member 3: leave applications
+│   ├── leave_approvals/   # Member 4: approve / reject workflow
+│   ├── dashboard/         # Member 5: summaries & reports
 │   ├── manage.py
 │   └── requirements.txt
 ├── .gitignore
+├── DATABASE_DESIGN.md
 └── README.md
 ```
 
 > `frontend/` has not been added yet. `.venv/` and `db.sqlite3` are local files ignored by Git.
 
-## Backend Setup & Run (Windows PowerShell)
+## 3. Prerequisites
+
+- Python 3.10+ (add to PATH on Windows)
+- Node.js & npm (for the React frontend later)
+- Git
+- VS Code (or your preferred editor)
+
+## 4. Backend Setup (Windows PowerShell)
 
 ```powershell
 # 1. Go to the backend folder
 cd backend
 
-# 2. Create a virtual environment (first time only)
+# 2. Create the virtual environment (first time only)
 python -m venv .venv
 
 # 3. Activate the virtual environment
@@ -46,39 +61,70 @@ pip install -r requirements.txt
 # 5. Apply database migrations (first time or after model changes)
 python manage.py migrate
 
-# 6. Start the development server (http://127.0.0.1:8000/)
+# 6. Start the Django server (http://127.0.0.1:8000/)
 python manage.py runserver
 ```
 
+- Admin panel: `http://127.0.0.1:8000/admin/`
 - Press `Ctrl + C` to stop the server.
-- Run `deactivate` when finished.
+- Run `deactivate` when done.
 - If PowerShell blocks activation: `Set-ExecutionPolicy RemoteSigned -Scope CurrentUser`
 
-*(Admin panel is available at `http://127.0.0.1:8000/admin/`.)*
+> **Frontend:** React setup will be added here once `frontend/` is created. CORS is already set for `http://localhost:5173`.
 
-## Frontend Setup (React)
+## 5. Git Workflow
 
-Not configured yet. Setup steps will be added here once `frontend/` is created.  
-*(Backend CORS is already configured for `http://localhost:5173`.)*
+```powershell
+# 1. Pull the latest main branch
+git checkout main
+git pull origin main
 
-## Daily Collaborator Rules
+# 2. Create your own branch
+git checkout -b feature/<task-name>
 
-- **Activate `.venv`** every time before running backend commands.
-- **Install from `requirements.txt`** after pulling changes. If you add a package, run `pip freeze > requirements.txt` and commit it.
+# 3. Stage and commit your work
+git add .
+git commit -m "Short description of changes"
+
+# 4. Push your branch and open a Pull Request
+git push -u origin feature/<task-name>
+```
+
+## 6. Current Progress
+
+### Completed
+- [x] Created the shared GitHub repository.
+- [x] Created and configured the Django backend project (`config/`).
+- [x] Created and activated the Python virtual environment (`.venv`).
+- [x] Installed Django, Django REST Framework, and `django-cors-headers`.
+- [x] Configured Django settings, CORS (`http://localhost:5173`), and SQLite.
+- [x] Created and registered five Django apps: `employees`, `leave_types`, `leave_requests`, `leave_approvals`, and `dashboard`.
+- [x] Documented the shared database plan in `DATABASE_DESIGN.md`.
+
+### Pending
+- [ ] Build models and initial migrations (in dependency order).
+- [ ] Build serializers, views, permissions, and API endpoints.
+- [ ] Test APIs and add authentication.
+- [ ] Create and connect the React frontend (`frontend/`).
+- [ ] Final integration testing and review.
+
+## 7. Development Stages
+
+| Stage | Task | Owner |
+| --- | --- | --- |
+| 1 | `employees` app (`Employee` model & API) | Member 1 |
+| 2 | `leave_types` app (`LeaveType`, `LeaveBalance` & API) | Member 2 |
+| 3 | `leave_requests` app (`LeaveRequest` & working-day logic) | Member 3 |
+| 4 | `leave_approvals` app (`LeaveApproval` & manager rules) | Member 4 |
+| 5 | `dashboard` app (read-only summary APIs) | Member 5 |
+| 6 | React frontend & API integration | All members |
+
+## 8. Team Instructions & Notes
+
+- **Always activate `.venv`** before running any Django or pip command.
+- **Re-install requirements** after pulling updates. If you add a package, run `pip freeze > requirements.txt` and commit it.
+- **Only edit your own app.** Coordinate with the owner before changing another app's models, migrations, `settings.py`, or `urls.py`.
+- **Generate migrations only for your app:** `python manage.py makemigrations <your_app>`.
+- **Follow the migration order:** `employees` → `leave_types` → `leave_requests` → `leave_approvals` → `dashboard` (no models initially).
 - **Never commit** `.venv/`, `venv/`, `db.sqlite3`, `.env`, or secrets.
-- **Pull latest `main`** before starting work:
-  ```powershell
-  git checkout main
-  git pull origin main
-  ```
-- **Work on your own branch** for each task:
-  ```powershell
-  git checkout -b feature/<task-name>
-  ```
-- **Commit and push** your changes, then open a Pull Request:
-  ```powershell
-  git add .
-  git commit -m "Short description of changes"
-  git push -u origin feature/<task-name>
-  ```
-- **Update this `README.md`** whenever setup steps or dependencies change.
+- **Keep this `README.md` updated** as tasks are completed or setup steps change.
