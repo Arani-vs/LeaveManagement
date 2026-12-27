@@ -39,6 +39,11 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'rest_framework',
     'corsheaders',
+    'employees',
+    'leave_types',
+    'leave_requests',
+    'leave_approvals',
+    'dashboard',
 ]
 
 MIDDLEWARE = [
