@@ -7,7 +7,7 @@ A simple web app built by a five-member team for managing staff leave requests, 
 | Area | Decision |
 | --- | --- |
 | **Backend** | Django & Django REST Framework |
-| **Frontend** | React (coming soon) |
+| **Frontend** | React (Vite + React Router DOM) |
 | **Database** | SQLite |
 | **Approval workflow** | Single manager approval |
 | **Leave calculation** | Working days only (Monday–Friday) |
@@ -29,12 +29,35 @@ LeaveManagement/
 │   ├── dashboard/         # Member 5: summaries & reports
 │   ├── manage.py
 │   └── requirements.txt
+├── frontend/              # React + Vite frontend
+│   ├── public/
+│   ├── src/
+│   │   ├── assets/
+│   │   ├── components/
+│   │   ├── layouts/
+│   │   ├── pages/
+│   │   │   ├── auth/
+│   │   │   │   └── Login.jsx
+│   │   │   ├── dashboard/
+│   │   │   │   ├── EmployeeDashboard.jsx
+│   │   │   │   ├── ManagerDashboard.jsx
+│   │   │   │   └── AdminDashboard.jsx
+│   │   │   └── leave/
+│   │   │       ├── ApplyLeave.jsx
+│   │   │       └── LeaveHistory.jsx
+│   │   ├── services/
+│   │   ├── App.jsx
+│   │   ├── main.jsx
+│   │   └── index.css
+│   ├── index.html
+│   ├── package.json
+│   └── vite.config.js
 ├── .gitignore
 ├── DATABASE_DESIGN.md
 └── README.md
 ```
 
-> `frontend/` has not been added yet. `.venv/` and `db.sqlite3` are local files ignored by Git.
+> `.venv/`, `db.sqlite3`, and `frontend/node_modules/` are local files ignored by Git.
 
 ## 3. Prerequisites
 
@@ -70,7 +93,36 @@ python manage.py runserver
 - Run `deactivate` when done.
 - If PowerShell blocks activation: `Set-ExecutionPolicy RemoteSigned -Scope CurrentUser`
 
-> **Frontend:** React setup will be added here once `frontend/` is created. CORS is already set for `http://localhost:5173`.
+## 4.1 Frontend Setup (React + Vite)
+
+React + Vite frontend initialization is completed inside `frontend/` with JavaScript/JSX and React Router DOM. All pages are currently minimal placeholders (no styling, forms, authentication, or backend API integration yet).
+
+### Placeholder Pages & Configured Routes
+
+| Route | Page File | Component |
+| --- | --- | --- |
+| `/login` | `frontend/src/pages/auth/Login.jsx` | `Login` |
+| `/employee/dashboard` | `frontend/src/pages/dashboard/EmployeeDashboard.jsx` | `EmployeeDashboard` |
+| `/manager/dashboard` | `frontend/src/pages/dashboard/ManagerDashboard.jsx` | `ManagerDashboard` |
+| `/admin/dashboard` | `frontend/src/pages/dashboard/AdminDashboard.jsx` | `AdminDashboard` |
+| `/leave/apply` | `frontend/src/pages/leave/ApplyLeave.jsx` | `ApplyLeave` |
+| `/leave/history` | `frontend/src/pages/leave/LeaveHistory.jsx` | `LeaveHistory` |
+
+### Install Dependencies & Start Dev Server
+
+```powershell
+# 1. Go to the frontend folder
+cd frontend
+
+# 2. Install dependencies (first time or after pulling updates)
+npm install
+
+# 3. Start the Vite development server (http://localhost:5173/)
+npm run dev
+```
+
+- Press `Ctrl + C` to stop the server.
+- Backend CORS is already configured for `http://localhost:5173`.
 
 ## 5. Git Workflow
 
@@ -100,12 +152,13 @@ git push -u origin feature/<task-name>
 - [x] Configured Django settings, CORS (`http://localhost:5173`), and SQLite.
 - [x] Created and registered five Django apps: `employees`, `leave_types`, `leave_requests`, `leave_approvals`, and `dashboard`.
 - [x] Documented the shared database plan in `DATABASE_DESIGN.md`.
+- [x] Initialized the React + Vite frontend (`frontend/`) with React Router DOM and six placeholder pages.
 
 ### Pending
 - [ ] Build models and initial migrations (in dependency order).
 - [ ] Build serializers, views, permissions, and API endpoints.
 - [ ] Test APIs and add authentication.
-- [ ] Create and connect the React frontend (`frontend/`).
+- [ ] Build out frontend UI and connect the React frontend to the Django API.
 - [ ] Final integration testing and review.
 
 ## 7. Development Stages
