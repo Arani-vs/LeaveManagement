@@ -139,6 +139,34 @@
   width: 100%;
 }
 
+.login-layout__footer {
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+  text-align: center;
+}
+
+.login-layout__back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--primary);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  padding: var(--space-1) var(--space-2);
+}
+
+.login-layout__back-link:hover {
+  text-decoration: underline;
+}
+
+.login-layout__back-link:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
 /* Tablet & Mobile Responsive Layout */
 @media (max-width: 900px) {
   .login-layout {

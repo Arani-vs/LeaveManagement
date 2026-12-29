@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import './LoginLayout.css';
 
 function LoginIllustration() {
@@ -55,7 +56,14 @@ function LoginIllustration() {
   );
 }
 
-function LoginLayout({ title, subtitle, logo, children }) {
+function LoginLayout({
+  title,
+  subtitle,
+  logo,
+  backTo = '/',
+  backLabel = 'Back to role selection',
+  children,
+}) {
   return (
     <div className="login-layout">
       <aside className="login-layout__left">
@@ -98,6 +106,14 @@ function LoginLayout({ title, subtitle, logo, children }) {
           )}
 
           <div className="login-layout__content">{children}</div>
+
+          {backTo && (
+            <div className="login-layout__footer">
+              <Link className="login-layout__back-link" to={backTo}>
+                &larr; {backLabel}
+              </Link>
+            </div>
+          )}
         </section>
       </main>
     </div>

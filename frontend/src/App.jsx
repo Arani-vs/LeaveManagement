@@ -1,5 +1,5 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import Login from './pages/auth/Login';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import RoleSelection from './pages/auth/RoleSelection';
 import EmployeeLogin from './pages/auth/EmployeeLogin';
 import ManagerLogin from './pages/auth/ManagerLogin';
 import AdminLogin from './pages/auth/AdminLogin';
@@ -13,7 +13,8 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/login" element={<Login />} />
+        <Route path="/" element={<RoleSelection />} />
+        <Route path="/login" element={<Navigate to="/" replace />} />
         <Route path="/login/employee" element={<EmployeeLogin />} />
         <Route path="/login/manager" element={<ManagerLogin />} />
         <Route path="/login/admin" element={<AdminLogin />} />
