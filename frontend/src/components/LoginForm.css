@@ -80,6 +80,22 @@
   box-shadow: var(--shadow-focus);
 }
 
+.login-form__input--error {
+  border-color: #B42318;
+}
+
+.login-form__input--error:focus {
+  border-color: #B42318;
+  box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.16);
+}
+
+.login-form__field-error {
+  margin: 0;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: #B42318;
+}
+
 .login-form__input:disabled {
   background-color: var(--background);
   cursor: not-allowed;

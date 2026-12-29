@@ -8,14 +8,17 @@ function ManagerLogin() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = () => {
-    if (!email.trim() || !password) {
-      setError('Please enter both your email and password.');
-      return;
+  const handleSubmit = async () => {
+    setError('');
+    setIsLoading(true);
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 350));
+      setError('Authentication API is not connected yet.');
+    } finally {
+      setIsLoading(false);
     }
-
-    setError('Authentication API is not connected yet.');
   };
 
   const handleForgotPassword = () => {
@@ -41,6 +44,7 @@ function ManagerLogin() {
         onSubmit={handleSubmit}
         onForgotPassword={handleForgotPassword}
         error={error}
+        isLoading={isLoading}
         emailPlaceholder="manager@company.com"
       />
     </LoginLayout>
