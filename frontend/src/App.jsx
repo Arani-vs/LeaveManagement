@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Login from './pages/auth/Login';
 import EmployeeLogin from './pages/auth/EmployeeLogin';
+import ManagerLogin from './pages/auth/ManagerLogin';
 import EmployeeDashboard from './pages/dashboard/EmployeeDashboard';
 import ManagerDashboard from './pages/dashboard/ManagerDashboard';
 import AdminDashboard from './pages/dashboard/AdminDashboard';
@@ -13,6 +14,7 @@ function App() {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/login/employee" element={<EmployeeLogin />} />
+        <Route path="/login/manager" element={<ManagerLogin />} />
         <Route path="/employee/dashboard" element={<EmployeeDashboard />} />
         <Route path="/manager/dashboard" element={<ManagerDashboard />} />
         <Route path="/admin/dashboard" element={<AdminDashboard />} />
