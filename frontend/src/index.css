@@ -1,3 +1,59 @@
+/* ==========================================================================
+   SLMS — Reusable Design Tokens & Theme Foundation
+   ========================================================================== */
+
+:root {
+  /* Core Theme Colours */
+  --primary: #5F48C6;
+  --primary-hover: #4E38B3;
+  --primary-soft: #EDEAFD;
+  --sidebar: #2F2C5A;
+  --background: #F1F1FE;
+  --surface: #FDFCFF;
+  --text-primary: #24214E;
+  --text-secondary: #8785B6;
+  --border: #E2DFF6;
+
+  /* Dashboard Card Colours */
+  --annual: #DED9F9;
+  --casual: #C9F2E6;
+  --sick: #FFE3E0;
+  --used: #D7E6FF;
+
+  /* Typography */
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --line-height-tight: 1.25;
+  --line-height-normal: 1.5;
+
+  /* Spacing Scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  /* Border Radius */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(36, 33, 78, 0.04);
+  --shadow-sm: 0 4px 12px rgba(36, 33, 78, 0.05);
+  --shadow-md: 0 10px 24px rgba(36, 33, 78, 0.08);
+  --shadow-focus: 0 0 0 3px rgba(95, 72, 198, 0.22);
+}
+
 *,
 *::before,
 *::after {
@@ -6,5 +62,10 @@
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, sans-serif;
+  background-color: var(--background);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--line-height-normal);
+  -webkit-font-smoothing: antialiased;
 }
