@@ -1,8 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import RoleSelection from './pages/auth/RoleSelection';
-import EmployeeLogin from './pages/auth/EmployeeLogin';
-import ManagerLogin from './pages/auth/ManagerLogin';
-import AdminLogin from './pages/auth/AdminLogin';
+import Login from './pages/auth/Login';
 import EmployeeDashboard from './pages/dashboard/EmployeeDashboard';
 import ManagerDashboard from './pages/dashboard/ManagerDashboard';
 import AdminDashboard from './pages/dashboard/AdminDashboard';
@@ -14,10 +12,10 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<RoleSelection />} />
-        <Route path="/login" element={<Navigate to="/" replace />} />
-        <Route path="/login/employee" element={<EmployeeLogin />} />
-        <Route path="/login/manager" element={<ManagerLogin />} />
-        <Route path="/login/admin" element={<AdminLogin />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/login/employee" element={<Navigate to="/login" replace />} />
+        <Route path="/login/manager" element={<Navigate to="/login" replace />} />
+        <Route path="/login/admin" element={<Navigate to="/login" replace />} />
         <Route path="/employee/dashboard" element={<EmployeeDashboard />} />
         <Route path="/manager/dashboard" element={<ManagerDashboard />} />
         <Route path="/admin/dashboard" element={<AdminDashboard />} />
