@@ -1,5 +1,5 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import RoleSelection from './pages/auth/RoleSelection';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import LandingPage from './pages/landingpage/LandingPage';
 import Login from './pages/auth/Login';
 import EmployeeDashboard from './pages/dashboard/EmployeeDashboard';
 import ManagerDashboard from './pages/dashboard/ManagerDashboard';
@@ -11,11 +11,8 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<RoleSelection />} />
+        <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/login/employee" element={<Navigate to="/login" replace />} />
-        <Route path="/login/manager" element={<Navigate to="/login" replace />} />
-        <Route path="/login/admin" element={<Navigate to="/login" replace />} />
         <Route path="/employee/dashboard" element={<EmployeeDashboard />} />
         <Route path="/manager/dashboard" element={<ManagerDashboard />} />
         <Route path="/admin/dashboard" element={<AdminDashboard />} />
