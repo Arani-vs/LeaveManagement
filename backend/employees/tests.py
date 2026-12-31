@@ -4,9 +4,12 @@ from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
 from rest_framework import status
-from rest_framework.test import APIClient
+from rest_framework.response import Response
+from rest_framework.test import APIClient, APIRequestFactory, force_authenticate
+from rest_framework.views import APIView
 
 from .models import Employee
+from .permissions import IsAdmin, IsEmployee, IsManager, IsManagerOrAdmin
 
 
 class AuthenticationAPITests(TestCase):
@@ -194,3 +197,123 @@ class AuthenticationAPITests(TestCase):
         self.assertEqual(refresh_res.status_code, status.HTTP_200_OK)
         self.assertIn('access', refresh_res.data)
         self.assertTrue(len(refresh_res.data['access']) > 0)
+
+
+def _make_protected_view(permission_cls):
+    class ProtectedTestView(APIView):
+        permission_classes = [permission_cls]
+
+        def get(self, request):
+            return Response({'ok': True}, status=status.HTTP_200_OK)
+
+    return ProtectedTestView.as_view()
+
+
+class RolePermissionTests(TestCase):
+    def setUp(self):
+        self.factory = APIRequestFactory()
+        self.test_password = 'TestPass!2026'
+
+        self.emp_user = User.objects.create_user(
+            username='perm_emp',
+            password=self.test_password,
+        )
+        self.employee = Employee.objects.create(
+            user=self.emp_user,
+            employee_code='PEMP01',
+            full_name='Perm Employee',
+            email='perm_emp@example.com',
+            department='Engineering',
+            role=Employee.Role.EMPLOYEE,
+            date_joined=date(2025, 1, 1),
+        )
+
+        self.mgr_user = User.objects.create_user(
+            username='perm_mgr',
+            password=self.test_password,
+        )
+        self.manager = Employee.objects.create(
+            user=self.mgr_user,
+            employee_code='PMGR01',
+            full_name='Perm Manager',
+            email='perm_mgr@example.com',
+            department='Engineering',
+            role=Employee.Role.MANAGER,
+            date_joined=date(2024, 1, 1),
+        )
+
+        self.adm_user = User.objects.create_user(
+            username='perm_adm',
+            password=self.test_password,
+        )
+        self.admin = Employee.objects.create(
+            user=self.adm_user,
+            employee_code='PADM01',
+            full_name='Perm Admin',
+            email='perm_adm@example.com',
+            department='HR',
+            role=Employee.Role.ADMIN,
+            date_joined=date(2023, 1, 1),
+        )
+
+        self.employee_view = _make_protected_view(IsEmployee)
+        self.manager_view = _make_protected_view(IsManager)
+        self.admin_view = _make_protected_view(IsAdmin)
+        self.manager_or_admin_view = _make_protected_view(IsManagerOrAdmin)
+
+    def _get_status(self, view, user):
+        request = self.factory.get('/dummy-protected/')
+        if user is not None:
+            force_authenticate(request, user=user)
+        return view(request).status_code
+
+    def test_employee_can_access_is_employee(self):
+        self.assertEqual(self._get_status(self.employee_view, self.emp_user), 200)
+
+    def test_manager_cannot_access_is_employee(self):
+        self.assertEqual(self._get_status(self.employee_view, self.mgr_user), 403)
+
+    def test_admin_cannot_access_is_employee(self):
+        self.assertEqual(self._get_status(self.employee_view, self.adm_user), 403)
+
+    def test_manager_can_access_is_manager(self):
+        self.assertEqual(self._get_status(self.manager_view, self.mgr_user), 200)
+
+    def test_employee_cannot_access_is_manager(self):
+        self.assertEqual(self._get_status(self.manager_view, self.emp_user), 403)
+
+    def test_admin_can_access_is_admin(self):
+        self.assertEqual(self._get_status(self.admin_view, self.adm_user), 200)
+
+    def test_employee_cannot_access_is_admin(self):
+        self.assertEqual(self._get_status(self.admin_view, self.emp_user), 403)
+
+    def test_manager_cannot_access_is_admin(self):
+        self.assertEqual(self._get_status(self.admin_view, self.mgr_user), 403)
+
+    def test_manager_can_access_is_manager_or_admin(self):
+        self.assertEqual(self._get_status(self.manager_or_admin_view, self.mgr_user), 200)
+
+    def test_admin_can_access_is_manager_or_admin(self):
+        self.assertEqual(self._get_status(self.manager_or_admin_view, self.adm_user), 200)
+
+    def test_employee_cannot_access_is_manager_or_admin(self):
+        self.assertEqual(self._get_status(self.manager_or_admin_view, self.emp_user), 403)
+
+    def test_inactive_django_user_rejected(self):
+        self.emp_user.is_active = False
+        self.emp_user.save(update_fields=['is_active'])
+        self.assertEqual(self._get_status(self.employee_view, self.emp_user), 403)
+
+    def test_inactive_employee_profile_rejected(self):
+        self.employee.is_active = False
+        self.employee.save(update_fields=['is_active'])
+        self.assertEqual(self._get_status(self.employee_view, self.emp_user), 403)
+
+    def test_user_without_employee_profile_rejected(self):
+        no_profile_user = User.objects.create_user(
+            username='perm_no_profile',
+            password=self.test_password,
+        )
+        self.assertEqual(self._get_status(self.employee_view, no_profile_user), 403)
+        self.assertEqual(self._get_status(self.manager_or_admin_view, no_profile_user), 403)
