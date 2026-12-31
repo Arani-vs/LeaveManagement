@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import ProtectedRoute from './components/ProtectedRoute';
 import LandingPage from './pages/landingpage/LandingPage';
 import Login from './pages/auth/Login';
 import EmployeeDashboard from './pages/dashboard/EmployeeDashboard';
@@ -13,11 +14,46 @@ function App() {
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/employee/dashboard" element={<EmployeeDashboard />} />
-        <Route path="/manager/dashboard" element={<ManagerDashboard />} />
-        <Route path="/admin/dashboard" element={<AdminDashboard />} />
-        <Route path="/leave/apply" element={<ApplyLeave />} />
-        <Route path="/leave/history" element={<LeaveHistory />} />
+        <Route
+          path="/employee/dashboard"
+          element={
+            <ProtectedRoute allowedRoles={['EMPLOYEE']}>
+              <EmployeeDashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/manager/dashboard"
+          element={
+            <ProtectedRoute allowedRoles={['MANAGER']}>
+              <ManagerDashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/dashboard"
+          element={
+            <ProtectedRoute allowedRoles={['ADMIN']}>
+              <AdminDashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/leave/apply"
+          element={
+            <ProtectedRoute allowedRoles={['EMPLOYEE', 'MANAGER', 'ADMIN']}>
+              <ApplyLeave />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/leave/history"
+          element={
+            <ProtectedRoute allowedRoles={['EMPLOYEE', 'MANAGER', 'ADMIN']}>
+              <LeaveHistory />
+            </ProtectedRoute>
+          }
+        />
       </Routes>
     </BrowserRouter>
   );
