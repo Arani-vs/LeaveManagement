@@ -1,11 +1,16 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import LoginLayout from '../../layouts/LoginLayout';
 import LoginForm from '../../components/LoginForm';
-
-// Expected role -> dashboard mapping for backend auth integration:
-// EMPLOYEE -> /employee/dashboard, MANAGER -> /manager/dashboard, ADMIN -> /admin/dashboard
+import {
+  getDashboardPathForRole,
+  getStoredUser,
+  isAuthenticated,
+  login,
+} from '../../services/authService';
 
 function Login() {
+  const navigate = useNavigate();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -13,15 +18,24 @@ function Login() {
 
   useEffect(() => {
     document.title = 'Staff Leave Management System | Sign In';
-  }, []);
+    if (isAuthenticated()) {
+      const user = getStoredUser();
+      navigate(getDashboardPathForRole(user?.role), { replace: true });
+    }
+  }, [navigate]);
 
   const handleSubmit = async () => {
+    if (isLoading) {
+      return;
+    }
+
     setError('');
     setIsLoading(true);
     try {
-      // Backend Django authentication API is not implemented yet.
-      await new Promise((resolve) => setTimeout(resolve, 350));
-      setError('Authentication API is not connected yet.');
+      const data = await login(identifier, password);
+      navigate(getDashboardPathForRole(data.user.role), { replace: true });
+    } catch (err) {
+      setError(err.message || 'Invalid email/username or password.');
     } finally {
       setIsLoading(false);
     }
