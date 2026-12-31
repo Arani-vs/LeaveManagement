@@ -1,19 +1,25 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import LoginLayout from '../../layouts/LoginLayout';
 import LoginForm from '../../components/LoginForm';
 
-const ROLE = 'ADMIN';
+// Expected role -> dashboard mapping for backend auth integration:
+// EMPLOYEE -> /employee/dashboard, MANAGER -> /manager/dashboard, ADMIN -> /admin/dashboard
 
-function AdminLogin() {
-  const [email, setEmail] = useState('');
+function Login() {
+  const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    document.title = 'Staff Leave Management System | Sign In';
+  }, []);
 
   const handleSubmit = async () => {
     setError('');
     setIsLoading(true);
     try {
+      // Backend Django authentication API is not implemented yet.
       await new Promise((resolve) => setTimeout(resolve, 350));
       setError('Authentication API is not connected yet.');
     } finally {
@@ -28,13 +34,12 @@ function AdminLogin() {
   return (
     <LoginLayout>
       <LoginForm
-        role={ROLE}
         heading="Welcome Back!"
-        subtitle="Admin Sign In"
-        email={email}
+        subtitle="Sign in to your SLMS account"
+        email={identifier}
         password={password}
         onEmailChange={(e) => {
-          setEmail(e.target.value);
+          setIdentifier(e.target.value);
           if (error) setError('');
         }}
         onPasswordChange={(e) => {
@@ -45,10 +50,10 @@ function AdminLogin() {
         onForgotPassword={handleForgotPassword}
         error={error}
         isLoading={isLoading}
-        emailPlaceholder="admin@company.com"
+        emailPlaceholder="name@company.com or username"
       />
     </LoginLayout>
   );
 }
 
-export default AdminLogin;
+export default Login;

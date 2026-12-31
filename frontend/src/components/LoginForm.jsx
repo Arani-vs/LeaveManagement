@@ -3,12 +3,12 @@ import './LoginForm.css';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function validateEmail(value) {
+function validateIdentifier(value) {
   const trimmed = value.trim();
   if (!trimmed) {
-    return 'Email address is required.';
+    return 'Email or username is required.';
   }
-  if (!EMAIL_PATTERN.test(trimmed)) {
+  if (trimmed.includes('@') && !EMAIL_PATTERN.test(trimmed)) {
     return 'Please enter a valid email address.';
   }
   return '';
@@ -33,7 +33,7 @@ function LoginForm({
   error = '',
   isLoading = false,
   submitLabel = 'Sign In',
-  emailPlaceholder = 'name@company.com',
+  emailPlaceholder = 'name@company.com or username',
   passwordPlaceholder = 'Enter your password',
 }) {
   const [showPassword, setShowPassword] = useState(false);
@@ -56,7 +56,7 @@ function LoginForm({
     if (fieldErrors.email) {
       setFieldErrors((prev) => ({
         ...prev,
-        email: validateEmail(nextValue),
+        email: validateIdentifier(nextValue),
       }));
     }
     if (onEmailChange) {
@@ -81,7 +81,7 @@ function LoginForm({
     if (email) {
       setFieldErrors((prev) => ({
         ...prev,
-        email: validateEmail(email),
+        email: validateIdentifier(email),
       }));
     }
   };
@@ -93,7 +93,7 @@ function LoginForm({
       return;
     }
 
-    const emailError = validateEmail(email);
+    const emailError = validateIdentifier(email);
     const passwordError = validatePassword(password);
 
     if (emailError || passwordError) {
@@ -146,19 +146,19 @@ function LoginForm({
 
       <div className="login-form__field">
         <label className="login-form__label" htmlFor={emailId}>
-          Email
+          Email or Username
         </label>
         <input
           ref={emailInputRef}
           id={emailId}
           name="email"
-          type="email"
+          type="text"
           className={`login-form__input${fieldErrors.email ? ' login-form__input--error' : ''}`}
           value={email}
           onChange={handleEmailChange}
           onBlur={handleEmailBlur}
           placeholder={emailPlaceholder}
-          autoComplete="email"
+          autoComplete="username"
           aria-invalid={Boolean(fieldErrors.email)}
           aria-describedby={fieldErrors.email ? emailErrorId : undefined}
           disabled={busy}

@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import landingBg from '../../assets/slms-landing-bg.jpg';
-import './RoleSelection.css';
+import './LandingPage.css';
 
 function UserIcon() {
   return (
@@ -63,31 +63,31 @@ const ROLE_OPTIONS = [
   {
     key: 'employee',
     label: 'Employee',
-    path: '/login/employee',
+    path: '/login',
     variant: 'role-landing__btn--employee',
     icon: <UserIcon />,
   },
   {
     key: 'manager',
     label: 'Manager',
-    path: '/login/manager',
+    path: '/login',
     variant: 'role-landing__btn--manager',
     icon: <UsersIcon />,
   },
   {
     key: 'admin',
     label: 'Admin',
-    path: '/login/admin',
+    path: '/login',
     variant: 'role-landing__btn--admin',
     icon: <ShieldCheckIcon />,
   },
 ];
 
-function RoleSelection() {
+function LandingPage() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    document.title = 'Staff Leave Management System | Role Selection';
+    document.title = 'Staff Leave Management System | Welcome';
   }, []);
 
   return (
@@ -126,4 +126,5 @@ function RoleSelection() {
   );
 }
 
-export default RoleSelection;
+export default LandingPage;
+
