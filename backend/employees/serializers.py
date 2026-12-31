@@ -36,13 +36,14 @@ class LoginSerializer(serializers.Serializer):
 
     def _resolve_user(self, identifier):
         if '@' in identifier:
-            employee = (
+            matched_employees = list(
                 Employee.objects.select_related('user')
-                .filter(email__iexact=identifier)
-                .first()
+                .filter(email__iexact=identifier)[:2]
             )
-            if employee is not None:
-                return employee.user
+            if len(matched_employees) == 1:
+                return matched_employees[0].user
+            if len(matched_employees) > 1:
+                return None
 
             matched_users = list(User.objects.filter(email__iexact=identifier)[:2])
             if len(matched_users) != 1:
