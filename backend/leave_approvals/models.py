@@ -50,8 +50,9 @@ class LeaveApproval(models.Model):
             else:
                 is_admin = self.approver.role == 'ADMIN'
                 is_assigned_manager = (
-                    self.leave_request.employee.manager_id == self.approver_id
-                )
+                self.approver.role == 'MANAGER'
+                and self.leave_request.employee.manager_id == self.approver_id
+    )
                 if not (is_admin or is_assigned_manager):
                     errors['approver'] = (
                         'Only the assigned manager or an ADMIN can decide this request.'
