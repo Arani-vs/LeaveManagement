@@ -7,6 +7,7 @@ import ManagerDashboard from './pages/dashboard/ManagerDashboard';
 import AdminDashboard from './pages/dashboard/AdminDashboard';
 import ApplyLeave from './pages/leave/ApplyLeave';
 import LeaveHistory from './pages/leave/LeaveHistory';
+import Settings from './pages/settings/Settings';
 
 function App() {
   return (
@@ -51,6 +52,14 @@ function App() {
           element={
             <ProtectedRoute allowedRoles={['EMPLOYEE', 'MANAGER', 'ADMIN']}>
               <LeaveHistory />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/settings"
+          element={
+            <ProtectedRoute allowedRoles={['EMPLOYEE']}>
+              <Settings />
             </ProtectedRoute>
           }
         />
