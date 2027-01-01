@@ -1,6 +1,11 @@
 from datetime import date
+from io import StringIO
+import os
+from unittest.mock import patch
 
 from django.contrib.auth.models import User
+from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.test import TestCase
 from django.urls import reverse
 from rest_framework import status
@@ -317,3 +322,102 @@ class RolePermissionTests(TestCase):
         )
         self.assertEqual(self._get_status(self.employee_view, no_profile_user), 403)
         self.assertEqual(self._get_status(self.manager_or_admin_view, no_profile_user), 403)
+
+
+class SeedAdminCommandTests(TestCase):
+    def _run_seed(self, env, *args):
+        out = StringIO()
+        with patch.dict(os.environ, env, clear=False):
+            call_command('seed_admin', *args, stdout=out)
+        return out.getvalue()
+
+    def test_missing_required_env_vars_raises_error(self):
+        with patch.dict(
+            os.environ,
+            {'ADMIN_USERNAME': '', 'ADMIN_EMAIL': '', 'ADMIN_PASSWORD': ''},
+            clear=False,
+        ):
+            with self.assertRaises(CommandError):
+                call_command('seed_admin', stdout=StringIO())
+
+    def test_placeholder_credentials_rejected(self):
+        with patch.dict(
+            os.environ,
+            {
+                'ADMIN_USERNAME': 'your-admin-username',
+                'ADMIN_EMAIL': 'admin@example.com',
+                'ADMIN_PASSWORD': 'replace-with-a-strong-password',
+            },
+            clear=False,
+        ):
+            with self.assertRaises(CommandError):
+                call_command('seed_admin', stdout=StringIO())
+
+    def test_creates_admin_user_and_employee_profile_and_allows_login(self):
+        env = {
+            'ADMIN_USERNAME': 'local_admin',
+            'ADMIN_EMAIL': 'local_admin@company.com',
+            'ADMIN_PASSWORD': 'StrongLocalPassword!2027',
+        }
+        output = self._run_seed(env)
+        self.assertIn('Created admin account', output)
+
+        user = User.objects.get(username='local_admin')
+        self.assertTrue(user.is_staff)
+        self.assertTrue(user.is_superuser)
+        self.assertTrue(user.is_active)
+        self.assertTrue(user.check_password('StrongLocalPassword!2027'))
+
+        employee = user.employee_profile
+        self.assertEqual(employee.email, 'local_admin@company.com')
+        self.assertEqual(employee.role, Employee.Role.ADMIN)
+        self.assertTrue(employee.is_active)
+
+        client = APIClient()
+        response = client.post(
+            reverse('auth-login'),
+            {'identifier': 'local_admin@company.com', 'password': 'StrongLocalPassword!2027'},
+            format='json',
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data['user']['role'], Employee.Role.ADMIN)
+
+    def test_idempotent_run_does_not_overwrite_password(self):
+        initial_env = {
+            'ADMIN_USERNAME': 'local_admin',
+            'ADMIN_EMAIL': 'local_admin@company.com',
+            'ADMIN_PASSWORD': 'InitialPassword!2027',
+        }
+        self._run_seed(initial_env)
+
+        updated_env = {
+            'ADMIN_USERNAME': 'local_admin',
+            'ADMIN_EMAIL': 'local_admin@company.com',
+            'ADMIN_PASSWORD': 'NewPassword!2027',
+        }
+        output = self._run_seed(updated_env)
+        self.assertIn('password unchanged', output)
+
+        user = User.objects.get(username='local_admin')
+        self.assertTrue(user.check_password('InitialPassword!2027'))
+        self.assertFalse(user.check_password('NewPassword!2027'))
+
+    def test_update_password_flag_resets_password(self):
+        self._run_seed({
+            'ADMIN_USERNAME': 'local_admin',
+            'ADMIN_EMAIL': 'local_admin@company.com',
+            'ADMIN_PASSWORD': 'InitialPassword!2027',
+        })
+
+        output = self._run_seed(
+            {
+                'ADMIN_USERNAME': 'local_admin',
+                'ADMIN_EMAIL': 'local_admin@company.com',
+                'ADMIN_PASSWORD': 'ResetPassword!2027',
+            },
+            '--update-password',
+        )
+        self.assertIn('password updated', output)
+
+        user = User.objects.get(username='local_admin')
+        self.assertTrue(user.check_password('ResetPassword!2027'))
