@@ -324,6 +324,194 @@ class RolePermissionTests(TestCase):
         self.assertEqual(self._get_status(self.manager_or_admin_view, no_profile_user), 403)
 
 
+
+class ProfileAndPasswordSettingsTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.login_url = reverse('auth-login')
+        self.me_url = reverse('auth-me')
+        self.change_password_url = reverse('auth-change-password')
+        self.test_password = 'OldStrongPass!2026'
+
+        self.emp1_user = User.objects.create_user(
+            username='settings_emp1',
+            email='settings_emp1@example.com',
+            password=self.test_password,
+        )
+        self.emp1 = Employee.objects.create(
+            user=self.emp1_user,
+            employee_code='SEMP01',
+            full_name='Original Name',
+            email='settings_emp1@example.com',
+            department='Engineering',
+            job_title='Developer',
+            role=Employee.Role.EMPLOYEE,
+            date_joined=date(2025, 1, 1),
+        )
+
+        self.emp2_user = User.objects.create_user(
+            username='settings_emp2',
+            email='settings_emp2@example.com',
+            password=self.test_password,
+        )
+        self.emp2 = Employee.objects.create(
+            user=self.emp2_user,
+            employee_code='SEMP02',
+            full_name='Second Employee',
+            email='settings_emp2@example.com',
+            department='Design',
+            role=Employee.Role.EMPLOYEE,
+            date_joined=date(2025, 2, 1),
+        )
+
+    def test_successful_full_name_update(self):
+        self.client.force_authenticate(user=self.emp1_user)
+        response = self.client.patch(
+            self.me_url, {'full_name': 'Updated Name'}, format='json'
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.emp1.refresh_from_db()
+        self.assertEqual(self.emp1.full_name, 'Updated Name')
+        self.assertEqual(response.data['full_name'], 'Updated Name')
+
+    def test_successful_email_update_and_user_email_sync(self):
+        self.client.force_authenticate(user=self.emp1_user)
+        response = self.client.patch(
+            self.me_url, {'email': 'New.Email@Example.com'}, format='json'
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.emp1.refresh_from_db()
+        self.emp1_user.refresh_from_db()
+        self.assertEqual(self.emp1.email, 'new.email@example.com')
+        self.assertEqual(self.emp1_user.email, 'new.email@example.com')
+
+    def test_duplicate_case_insensitive_email_rejected(self):
+        self.client.force_authenticate(user=self.emp1_user)
+        response = self.client.patch(
+            self.me_url, {'email': 'SETTINGS_EMP2@example.com'}, format='json'
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.emp1.refresh_from_db()
+        self.assertEqual(self.emp1.email, 'settings_emp1@example.com')
+
+    def test_read_only_fields_cannot_be_changed(self):
+        self.client.force_authenticate(user=self.emp1_user)
+        response = self.client.patch(
+            self.me_url,
+            {
+                'full_name': 'Safe Update',
+                'employee_code': 'HACK99',
+                'department': 'HR',
+                'role': 'ADMIN',
+                'job_title': 'CEO',
+                'is_active': False,
+            },
+            format='json',
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.emp1.refresh_from_db()
+        self.assertEqual(self.emp1.full_name, 'Safe Update')
+        self.assertEqual(self.emp1.employee_code, 'SEMP01')
+        self.assertEqual(self.emp1.department, 'Engineering')
+        self.assertEqual(self.emp1.role, Employee.Role.EMPLOYEE)
+        self.assertEqual(self.emp1.job_title, 'Developer')
+        self.assertTrue(self.emp1.is_active)
+
+    def test_empty_full_name_rejected(self):
+        self.client.force_authenticate(user=self.emp1_user)
+        response = self.client.patch(
+            self.me_url, {'full_name': '   '}, format='json'
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_unauthenticated_profile_update_rejected(self):
+        response = self.client.patch(
+            self.me_url, {'full_name': 'Unauthorized'}, format='json'
+        )
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_successful_password_change_and_relogin(self):
+        new_password = 'NewStrongPass!2027'
+        self.client.force_authenticate(user=self.emp1_user)
+        response = self.client.post(
+            self.change_password_url,
+            {
+                'current_password': self.test_password,
+                'new_password': new_password,
+                'confirm_password': new_password,
+            },
+            format='json',
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertTrue(response.data.get('relogin_required'))
+
+        self.client.force_authenticate(user=None)
+        old_login = self.client.post(
+            self.login_url,
+            {'identifier': 'settings_emp1', 'password': self.test_password},
+            format='json',
+        )
+        self.assertEqual(old_login.status_code, status.HTTP_400_BAD_REQUEST)
+
+        new_login = self.client.post(
+            self.login_url,
+            {'identifier': 'settings_emp1', 'password': new_password},
+            format='json',
+        )
+        self.assertEqual(new_login.status_code, status.HTTP_200_OK)
+
+    def test_wrong_current_password_rejected(self):
+        self.client.force_authenticate(user=self.emp1_user)
+        response = self.client.post(
+            self.change_password_url,
+            {
+                'current_password': 'WrongPassword!1',
+                'new_password': 'NewStrongPass!2027',
+                'confirm_password': 'NewStrongPass!2027',
+            },
+            format='json',
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_mismatched_password_confirmation_rejected(self):
+        self.client.force_authenticate(user=self.emp1_user)
+        response = self.client.post(
+            self.change_password_url,
+            {
+                'current_password': self.test_password,
+                'new_password': 'NewStrongPass!2027',
+                'confirm_password': 'DifferentPass!2027',
+            },
+            format='json',
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_weak_password_rejected(self):
+        self.client.force_authenticate(user=self.emp1_user)
+        response = self.client.post(
+            self.change_password_url,
+            {
+                'current_password': self.test_password,
+                'new_password': '123',
+                'confirm_password': '123',
+            },
+            format='json',
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_same_password_rejected(self):
+        self.client.force_authenticate(user=self.emp1_user)
+        response = self.client.post(
+            self.change_password_url,
+            {
+                'current_password': self.test_password,
+                'new_password': self.test_password,
+                'confirm_password': self.test_password,
+            },
+            format='json',
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
 class SeedAdminCommandTests(TestCase):
     def _run_seed(self, env, *args):
         out = StringIO()
@@ -421,3 +609,4 @@ class SeedAdminCommandTests(TestCase):
 
         user = User.objects.get(username='local_admin')
         self.assertTrue(user.check_password('ResetPassword!2027'))
+

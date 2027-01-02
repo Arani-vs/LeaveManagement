@@ -141,3 +141,105 @@ export async function getCurrentUser() {
   sessionStorage.setItem(USER_KEY, JSON.stringify(data));
   return data;
 }
+
+export async function updateProfile({ full_name, email }) {
+  const token = getAccessToken();
+  if (!token) {
+    const error = new Error('Your session has expired. Please sign in again.');
+    error.status = 401;
+    throw error;
+  }
+
+  let response;
+  try {
+    response = await fetch(`${API_BASE_URL}/api/auth/me/`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        full_name: full_name.trim(),
+        email: email.trim(),
+      }),
+    });
+  } catch {
+    throw new Error('Unable to connect to the server. Please check your network or backend server.');
+  }
+
+  if (response.status === 401) {
+    logout();
+    const error = new Error('Your session has expired. Please sign in again.');
+    error.status = 401;
+    throw error;
+  }
+
+  let data = null;
+  try {
+    data = await response.json();
+  } catch {
+    data = null;
+  }
+
+  if (!response.ok) {
+    const error = new Error(extractApiError(data, 'Failed to update profile.'));
+    error.status = response.status;
+    throw error;
+  }
+
+  sessionStorage.setItem(USER_KEY, JSON.stringify(data));
+  return data;
+}
+
+export async function changePassword({
+  current_password,
+  new_password,
+  confirm_password,
+}) {
+  const token = getAccessToken();
+  if (!token) {
+    const error = new Error('Your session has expired. Please sign in again.');
+    error.status = 401;
+    throw error;
+  }
+
+  let response;
+  try {
+    response = await fetch(`${API_BASE_URL}/api/auth/change-password/`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        current_password,
+        new_password,
+        confirm_password,
+      }),
+    });
+  } catch {
+    throw new Error('Unable to connect to the server. Please check your network or backend server.');
+  }
+
+  if (response.status === 401) {
+    logout();
+    const error = new Error('Your session has expired. Please sign in again.');
+    error.status = 401;
+    throw error;
+  }
+
+  let data = null;
+  try {
+    data = await response.json();
+  } catch {
+    data = null;
+  }
+
+  if (!response.ok) {
+    const error = new Error(extractApiError(data, 'Failed to change password.'));
+    error.status = response.status;
+    throw error;
+  }
+
+  return data;
+}
