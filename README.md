@@ -81,14 +81,22 @@ python -m venv .venv
 # 4. Install dependencies (first time or after pulling updates)
 pip install -r requirements.txt
 
-# 5. Apply database migrations (first time or after model changes)
+# 5. Copy the env template and set your local admin credentials (first time only)
+Copy-Item .env.example .env
+# Edit backend/.env with your local ADMIN_USERNAME, ADMIN_EMAIL, and ADMIN_PASSWORD
+
+# 6. Apply database migrations (first time or after model changes)
 python manage.py migrate
 
-# 6. Start the Django server (http://127.0.0.1:8000/)
+# 7. Seed your local Admin account from backend/.env
+python manage.py seed_admin
+
+# 8. Start the Django server (http://127.0.0.1:8000/)
 python manage.py runserver
 ```
 
 - Admin panel: `http://127.0.0.1:8000/admin/`
+- To reset your local admin password from `backend/.env`: `python manage.py seed_admin --update-password`
 - Press `Ctrl + C` to stop the server.
 - Run `deactivate` when done.
 - If PowerShell blocks activation: `Set-ExecutionPolicy RemoteSigned -Scope CurrentUser`
