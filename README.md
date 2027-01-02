@@ -91,12 +91,19 @@ python manage.py migrate
 # 7. Seed your local Admin account from backend/.env
 python manage.py seed_admin
 
-# 8. Start the Django server (http://127.0.0.1:8000/)
+# 8. (Optional, local dev only) Seed demo Employee & Manager accounts and sample data
+python manage.py seed_demo
+
+# 9. Start the Django server (http://127.0.0.1:8000/)
 python manage.py runserver
 ```
 
 - Admin panel: `http://127.0.0.1:8000/admin/`
 - To reset your local admin password from `backend/.env`: `python manage.py seed_admin --update-password`
+- `seed_demo` is safe to re-run (idempotent) and only runs when `DEBUG=True`. Pass `--update-password` to reset demo passwords.
+- Local demo logins created by `seed_demo`:
+  - **Employee:** `apt_employee_demo` / `DemoOnly123!`
+  - **Manager:** `apt_manager_demo` / `DemoOnly123!`
 - Press `Ctrl + C` to stop the server.
 - Run `deactivate` when done.
 - If PowerShell blocks activation: `Set-ExecutionPolicy RemoteSigned -Scope CurrentUser`
